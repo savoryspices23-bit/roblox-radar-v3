@@ -167,7 +167,12 @@ def rank(snap, model):
         if g["visits"] >= ELIGIBLE:
             continue
         x = features(g, drift)
-        s = predict(model, x) - x[10] if model else x[13]
+        if not model:
+            s = x[13]
+        elif model.get("minus_need", True):
+            s = predict(model, x) - x[10]
+        else:
+            s = predict(model, x)
         scored.append((-s, g["id"]))
     scored.sort()
     return [gid for _, gid in scored[:k]]
